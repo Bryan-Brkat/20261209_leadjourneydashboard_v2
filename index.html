@@ -261,27 +261,30 @@ var TR = 3, NEW = 4, FV = 5, LAST = 11;
 var TYPES = {
   origa:  {n:'Digital (Origa-qualified)', s:'Digital · Origa', c:'var(--t-origa)', hex:'#3B82F6'},
   manual: {n:'Digital (manually qualified)', s:'Digital · Manual', c:'var(--t-manual)', hex:'#8B5CF6'},
-  nd:     {n:'Non-digital', s:'Non-digital', c:'var(--t-nd)', hex:'#F59E0B'}
+  nd:     {n:'Non-digital', s:'Non-digital', c:'var(--t-nd)', hex:'#F59E0B'},
+  nd2:    {n:'Non-digital v2', s:'Non-digital v2', c:'var(--t-nd)', hex:'#F59E0B'}
 };
 var VIEWS = [
   {k:'all', n:'All leads'},
   {k:'origa', n:'Digital (Origa-qualified)'},
   {k:'manual', n:'Digital (manually qualified)'},
-  {k:'nd', n:'Non-digital'}
+  {k:'nd', n:'Non-digital'},
+  {k:'nd2', n:'Non-digital v2'}
 ];
-function firstStage(view){ return view === 'manual' ? TR : view === 'nd' ? NEW : 0; }
+var SGV = 8;
+function firstStage(view){ return view === 'manual' ? TR : (view === 'nd' || view === 'nd2') ? NEW : 0; }
 /* stages each view counts (Pre-Q + Sales-Q) */
 function stagesFor(view){
   var r = [];
   for (var s = 0; s <= LAST; s++) {
     if (view === 'origa' && s === TR) continue;            // transferred leads belong to Digital (manually qualified)
     if (view === 'manual' && s < TR) continue;              // manual view: Pre-Q = AI Transfer to Sales Staff only
-    if (view === 'nd' && s < NEW) continue;                 // non-digital starts at New
+    if ((view === 'nd' || view === 'nd2') && s < NEW) continue;   // non-digital starts at New
     r.push(s);
   }
   return r;
 }
-function pathHas(L, s){ return L.type === 'nd' ? s >= NEW : L.type === 'manual' ? s >= TR : s !== TR; }
+function pathHas(L, s){ return L.walk ? s >= SGV : L.type === 'nd' ? s >= NEW : L.type === 'manual' ? s >= TR : s !== TR; }
 
 /* ---------- seeded random ---------- */
 var seed = 20261208;
@@ -359,7 +362,7 @@ function finish(L){
   else if (L.earlyLost) L.outcome = 'Lost';
   else L.outcome = rnd() < lostP(f, NOW - L.ts[f]) ? 'Lost' : 'Open';
   if (f >= 9) L.price = Math.round(between(650, 1650)) * 1000;
-  L.entry = L.type === 'nd' ? L.ts[NEW] : L.ts[0];
+  L.entry = L.walk ? L.ts[SGV] : L.type === 'nd' ? L.ts[NEW] : L.ts[0];
   L.month = ym(L.entry);
 }
 var P_ORIGA = {5:.72,6:.87,7:.46,8:.33,9:.3,10:.75,11:.85};
@@ -410,6 +413,13 @@ BUS.forEach(function (bu) {
   }
 });
 LEADS.sort(function (a, b) { return b.entry - a.entry; });
+/* Non-digital v2: walk-in leads enter at Sales Gallery Visit (stage 9) instead of New */
+var P_WALK = {9:.27,10:.72,11:.86};
+var ND2 = LEADS.filter(function (L) { return L.type === 'nd'; }).map(function (L) {
+  if (L.cat !== 'Walk-in') return L;
+  var W = Object.assign({}, L, { ts: new Array(12).fill(null), walk: true, price: 0 });
+  W.ts[SGV] = L.ts[NEW]; progress(W, SGV, P_WALK); finish(W); return W;
+});
 
 /* ---------- state ---------- */
 var S = {
@@ -434,11 +444,11 @@ function periodLabel(){ var A = S.applied; return A.cmp === 'l30' ? 'Last 30 day
 /* leads in the selected view (after Comparison type, Business Unit and Sales Rep) */
 function scoped(view){
   var w = win(), A = S.applied;
-  return LEADS.filter(function (L) {
+  return (view === 'nd2' ? ND2 : LEADS).filter(function (L) {
     if (L.entry < w[0] || L.entry > w[1]) return false;
     if (A.bu && L.bu.name !== A.bu) return false;
     if (A.rep && L.rep !== A.rep) return false;
-    return view === 'all' || L.type === view;
+    return view === 'all' || L.type === view || (view === 'nd2' && L.type === 'nd');
   });
 }
 
@@ -455,7 +465,7 @@ function stageDef(i, view){
   var d = STAGES[i].d;
   if (i === NEW && view === 'origa') d = 'Leads qualified by Origa AI, and assigned to sales staff.';
   if (i === NEW && view === 'manual') d = 'Transferred leads manually qualified by sales staff in pre-Q.';
-  if (i === NEW && view === 'nd') d = 'Non-digital leads entered into OP (e.g. manual entry, roadshow) and assigned to sales staff.';
+  if (i === NEW && (view === 'nd' || view === 'nd2')) d = 'Non-digital leads entered into OP (e.g. manual entry, roadshow) and assigned to sales staff.';
   return 'Stage ' + (i + 1) + ': ' + d;
 }
 
@@ -561,15 +571,20 @@ function reached(leads){
   leads.forEach(function (L) { for (var s = 0; s < L.furthest; s++) if (L.ts[s] == null && pathHas(L, s)) r[s]++; });
   return r;
 }
+function hit(L, s){ return L.ts[s] != null || (s < L.furthest && pathHas(L, s)); }
 function convTable(leads, view){
   var R = reached(leads), idx = stagesFor(view);
+  var both = function (x, y) { var n = 0; leads.forEach(function (L) { if (hit(L, x) && hit(L, y)) n++; }); return n; };
+  var walkAt = function (x) { return leads.filter(function (L) { return L.walk && hit(L, x); }).length; };
   var h = '<table class="conv"><tr><th>Stage X / Stage Y</th>' + idx.map(function (s) { return '<th>' + STAGES[s].n + '</th>'; }).join('') + '</tr>';
   h += '<tr class="spacer"><td></td>' + idx.map(function () { return '<td></td>'; }).join('') + '</tr>';
   idx.forEach(function (x) {
-    h += '<tr><td><b style="font-weight:500">' + STAGES[x].n + '</b><small>Count: ' + fmt(R[x]) + '</small></td>';
+    var wk = view === 'nd2' && x === SGV ? walkAt(x) : 0;
+    h += '<tr><td><b style="font-weight:500">' + STAGES[x].n + '</b><small>Count: ' + fmt(R[x]) + (wk ? '<br><span style="color:#B45309">incl. ' + wk + ' walk-in</span>' : '') + '</small></td>';
     idx.forEach(function (y) {
-      if (y < x || !R[x]) h += '<td>—</td>';
-      else h += '<td><b>' + pct(R[y], R[x]) + '</b><small>count: ' + R[y] + '</small></td>';
+      if (y < x || !R[x]) { h += '<td>—</td>'; return; }
+      var b = both(x, y);
+      h += '<td><b>' + pct(b, R[x]) + '</b><small>count: ' + b + '</small></td>';
     });
     h += '</tr>';
   });
@@ -662,6 +677,7 @@ function leadTable(){
     var prev = null;
     before.concat(after).forEach(function (s) {
       var t = L.ts[s];
+      if (L.walk && s >= NEW && s < SGV) { h += '<td class="stage"><span class="na"' + tipAttr('Not applicable', 'Walk-in leads enter at Sales Gallery Visit.') + '>N/A</span></td>'; return; }
       if (L.type === 'nd' && s < NEW) { h += '<td class="stage"><span class="na"' + tipAttr('Not applicable', 'Non-digital leads enter at New (stage 5). They do not go through Origa AI.') + '>N/A</span></td>'; return; }
       if (t == null && s < L.furthest && L.type === 'manual' && s < TR) { h += '<td class="stage"><span class="na"' + tipAttr('Not reached', 'Origa AI did not reach this stage before the lead was transferred to sales staff.') + '>—</span></td>'; return; }
       if (t == null && s === TR && L.type !== 'manual') { h += '<td class="stage"><span class="na"' + tipAttr('Not applicable', L.type === 'nd' ? 'Non-digital leads enter at New.' : 'Origa AI qualified this lead (or is still working on it), so it was not transferred to sales staff.') + '>N/A</span></td>'; return; }
@@ -689,7 +705,8 @@ var DESC = {
   all: 'Shows which deal stage every open lead is in right now, across all lead types. Digital leads start at Lead In; non-digital leads start at New.',
   origa: 'Shows which deal stages are every open Origa lead in right now. Contains Origa-qualified leads, plus digital leads Origa AI is still working on (Pre-Q stages 1-3).',
   manual: 'Shows which deal stages are every open manually-qualified lead in right now. Starts at AI Transfer to Sales Staff: Origa AI could not qualify these leads within 2 days, so a sales staff qualifies them in pre-Q.',
-  nd: 'Shows which deal stages are every open non-digital lead in right now. Starts at New, because these leads do not go through Origa AI.'
+  nd: 'Shows which deal stages are every open non-digital lead in right now. Starts at New, because these leads do not go through Origa AI.',
+  nd2: 'Shows which deal stages are every open non-digital lead in right now. Manual entry, roadshow and referral leads start at New; walk-in leads start at Sales Gallery Visit.'
 };
 var DEFS = '<br>Origa-qualified = Leads are strictly qualified by Origa AI without any sales staff intervention<br>Manually-qualified = Leads still in AI Attempt Contact or AI Contacted after 2 days of Origa AI outreach are transferred to a sales staff, who qualifies them manually in pre-Q<br>Non-digital = Leads from non-digital deal sources (e.g. manual entry, roadshow, walk-in), marked by “[Non-Digital]” in the deal source name. They enter at New.';
 function section(key, head, body){
@@ -707,6 +724,7 @@ function render(){
     '<li><b>v2 · Groups renamed:</b> “1. Origa AI” → <b>1. Pre-Q</b> (leads are not yet qualified by Origa or sales staff); “2. Sales Staff” → <b>2. Sales-Q</b> (leads are qualified and will be further nurtured to a SPA signed). Lead-level journey headers follow the same names.</li>' +
     '<li><b>Digital (Origa-qualified):</b> same as today, minus the transferred leads, so the Conversion table only counts leads Origa AI worked on. Pre-Q shows stages 1-3.</li>' +
     '<li><b>Digital (manually qualified):</b> Pre-Q shows only AI Transfer to Sales Staff, then Sales-Q. 9×9 Conversion table from AI Transfer to Sales Staff, so you can see how many transferred leads sales staff qualify. New Manual Qualification Rate (Month-on-Month) chart: AI Transfer to Sales Staff → New by month.</li>' +
+    '<li><b>Non-digital v2 (proposal):</b> walk-in leads start at Sales Gallery Visit. Conversion cells = of the leads that reached the row stage, % that also reached the column stage, so walk-ins only count from Sales Gallery Visit onwards and nothing is inflated. Footnote reconciles the total (entered at New + walk-ins).</li>' +
     '<li><b>Non-digital:</b> Sales-Q only (New to SPA Signed), 8×8 Conversion table, no Origa chart.</li>' +
     '<li><b>Non-digital leads</b> are identified by their deal source (marked “[Non-Digital]” in the deal source name; list to be provided by SP Setia).</li>' +
     '<li><b>Lead-level journey:</b> “Lead type” column and filter in All leads; non-digital leads show “N/A” for Pre-Q stages instead of “Pending”. Negotiation column added (missing in live).</li>' +
@@ -727,13 +745,14 @@ function render(){
   var chip = '<span class="chip">' + periodLabel() + '</span>';
   var fHead = '<div class="sec-h"><div><h2>Sales Funnel (Current)</h2><div class="desc">' + DESC[view] + DEFS + '</div></div><div class="sec-ctl">' + chip + '<div class="seg"><button data-fm="cards" class="' + (S.funnelMode === 'cards' ? 'on' : '') + '">Stage cards</button><button data-fm="chart" class="' + (S.funnelMode === 'chart' ? 'on' : '') + '">Funnel Chart</button></div>%CH%</div></div>';
   var fBody = '';
+  if (view === 'nd2') fBody += '<div class="note"><b>Non-digital v2:</b> walk-in leads (sales gallery walk-in deal source) start at <b>Sales Gallery Visit</b>. Manual entry, roadshow and referral leads start at New. The conversion table counts each lead only from the stage it entered, so walk-ins do not inflate the New → Sales Gallery Visit rate.</div>';
   if (view === 'nd') fBody += '<div class="note"><b>KIV · walk-in leads:</b> leads from a walk-in sales gallery deal source should start at <b>Sales Gallery Visit</b> (stage 8), not New. For now every non-digital lead (manual entry, roadshow, walk-in) starts at New. To be confirmed with SP Setia.</div>';
   if (view === 'manual') fBody += '<div class="note">These leads were with Origa AI first. Their Lead In / AI Attempt Contact / AI Contacted history stays visible in the Lead-level journey, but the funnel and conversion table start at <b>AI Transfer to Sales Staff</b> so they are not double-counted with Digital (Origa-qualified).</div>';
   fBody += S.funnelMode === 'cards' ? stageCards(leads, view) : funnelChart(leads, view);
   /* Stage X to Stage Y Rate: nested in the funnel card, Funnel Chart view only (as in live) */
   if (view !== 'all' && S.funnelMode === 'chart') {
     var f0 = firstStage(view), R = reached(leads);
-    fBody += '<div class="inner"><div class="sec-h"><div><h3>Stage X to Stage Y Rate (Conversion)</h3><div class="desc">% of leads that moved from one stage to a later one. For example, if the “' + STAGES[f0].n + '” figure is 100 and the “' + STAGES[f0 + 2].n + '” figure is 80, the rate from ' + STAGES[f0].n + ' to ' + STAGES[f0 + 2].n + ' is 80%. Contains only ' + TYPES[view].n + ' leads.</div></div><div class="sec-ctl">' + chip + '</div></div>' + convTable(leads, view) + '<div class="foot">Each cell is the share of leads that reached the row stage (X) and went on to reach the column stage (Y).<br>' + fmt(R[f0]) + ' total leads</div></div>';
+    fBody += '<div class="inner"><div class="sec-h"><div><h3>Stage X to Stage Y Rate (Conversion)</h3><div class="desc">% of leads that moved from one stage to a later one. For example, if the “' + STAGES[f0].n + '” figure is 100 and the “' + STAGES[f0 + 2].n + '” figure is 80, the rate from ' + STAGES[f0].n + ' to ' + STAGES[f0 + 2].n + ' is 80%. Contains only ' + TYPES[view].n + ' leads.</div></div><div class="sec-ctl">' + chip + '</div></div>' + convTable(leads, view) + '<div class="foot">Each cell is the share of leads that reached the row stage (X) and went on to reach the column stage (Y).<br>' + (view === 'nd2' ? (function () { var w = leads.filter(function (L) { return L.walk; }).length; return fmt(leads.length) + ' total leads = ' + fmt(leads.length - w) + ' entered at New (manual entry, roadshow, referral) + ' + fmt(w) + ' walk-ins entered at Sales Gallery Visit'; })() : fmt(R[f0]) + ' total leads') + '</div></div>';
   }
   h += section('funnel', fHead, fBody);
   /* origa chart */
