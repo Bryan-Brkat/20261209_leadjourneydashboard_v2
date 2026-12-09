@@ -326,7 +326,8 @@ function wpick(list){ var x = rnd(), a = 0; for (var i = 0; i < list.length; i++
 // digital leads per day for a weight-1 BU (SETIA KLEC ~290 leads / 30 days) and Origa qualification rate by month
 var DIG_DAY = { '2026-08': 11.0, '2026-09': 2.0, '2026-10': 9.2, '2026-11': 9.8, '2026-12': 9.6 };
 var ORIGA_Q = { '2026-08': .135, '2026-09': .085, '2026-10': .092, '2026-11': .088, '2026-12': .072 };
-var ND_DAY = 3.1;   // non-digital leads per day for a weight-1 BU
+var ND_DAY = 3.1;
+var MANUAL_Q = { '2026-08': .52, '2026-09': .58, '2026-10': .66, '2026-11': .71, '2026-12': .74 };   // sales staff picking up transferred leads faster over time   // non-digital leads per day for a weight-1 BU
 function ym(t){ var d = new Date(t + 8 * HR); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); }
 
 /* ---------- lead generation ---------- */
@@ -390,7 +391,7 @@ BUS.forEach(function (bu) {
           L.type = 'manual'; L.ts[TR] = tt; L.rep = pick(bu.reps);
           for (var s = 1; s <= 2; s++) if (L.ts[s] != null && L.ts[s] > tt) L.ts[s] = null;
           var tq = tt + logspan(10 * MIN, 72 * HR);
-          if (rnd() < .66 && tq < NOW) { L.ts[NEW] = tq; progress(L, NEW, P_MANUAL); }
+          if (rnd() < MANUAL_Q[ym(tt)] && tq < NOW) { L.ts[NEW] = tq; progress(L, NEW, P_MANUAL); }
         } else L.type = 'origa';                                                  // still with Origa AI (< 2 days)
       }
       finish(L); LEADS.push(L);
@@ -491,7 +492,7 @@ function funnelGroup(rows, from, to, view, title, gTip, compact){
   var nm = niceMax(Math.max(max, 1)), SW = 96;
   var g = groupTotals(rows, from, to);
   var hasFV = from <= FV && to >= FV;
-  var h = '<div class="grp-h"><b>' + title + ' ' + info(title, gTip) + '<small style="font-weight:400;font-size:11px;color:#6B7280;margin-left:6px">' + gTip.replace(/^[^:]+: /, '') + '</small></b><span>' + fmt(g.o + g.l) + ' Total Leads: ' + fmt(g.o) + ' Open Leads and ' + fmt(g.l) + ' Lost Leads' + (hasFV ? ' (excluded First Viewed)' : '') + '</span></div>';
+  var h = '<div class="grp-h"><b>' + title + ' ' + info(title, gTip) + '</b><span>' + fmt(g.o + g.l) + ' Total Leads: ' + fmt(g.o) + ' Open Leads and ' + fmt(g.l) + ' Lost Leads' + (hasFV ? ' (excluded First Viewed)' : '') + '</span></div>';
   if (view === 'all') {
     var mix = ['origa', 'manual', 'nd'].filter(function (k) { return g.t[k]; }).map(function (k) { return TYPES[k].n + ': ' + fmt(g.t[k]); }).join(' · ');
     h += '<div class="grp-mix">' + mix + '</div>';
@@ -578,9 +579,11 @@ function convTable(leads, view){
 /* =====================================================================
    ORIGA AI QUALIFICATION RATE (MONTH-ON-MONTH) · Digital (Origa) only
    ===================================================================== */
-function origaChart(width, height, deflt){
-  var A = S.applied, a = (deflt || S.pickA === '') ? 0 : +S.pickA, b = (deflt || S.pickB === '') ? NEW : +S.pickB;
-  var pool = LEADS.filter(function (L) { return L.type === 'origa' && (!A.bu || L.bu.name === A.bu); });
+function origaChart(width, height, deflt, type){
+  type = type || 'origa';
+  var d0 = type === 'manual' ? TR : 0;
+  var A = S.applied, a = (deflt || S.pickA === '') ? d0 : +S.pickA, b = (deflt || S.pickB === '') ? NEW : +S.pickB;
+  var pool = LEADS.filter(function (L) { return L.type === type && (!A.bu || L.bu.name === A.bu); });
   var months = ['2026-08', '2026-09', '2026-10', '2026-11', '2026-12'];
   var data = months.map(function (m) {
     var ls = pool.filter(function (L) { return L.month === m; }), R = reached(ls);
@@ -611,9 +614,10 @@ function origaChart(width, height, deflt){
   s += '<polyline points="' + pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') + '" fill="none" stroke="#1E3A8A" stroke-width="1.5"/>';
   pts.forEach(function (p) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3" fill="#fff" stroke="#1E3A8A" stroke-width="1.3"/><text x="' + p[0] + '" y="' + (p[1] - 8) + '" text-anchor="middle" font-size="11" fill="#6B7280">' + (Math.round(p[2] * 100) / 100) + '%</text>'; });
   s += '</svg>';
-  var la = (a === 0 && b === NEW) ? 'Lead In (# of leads outreached by Origa AI)' : STAGES[a].n + ' (# of leads)';
-  var lb = (a === 0 && b === NEW) ? 'New (# of leads qualified by Origa AI)' : STAGES[b].n + ' (# of leads)';
-  var lr = (a === 0 && b === NEW) ? '% of leads qualified by Origa AI' : '% from ' + STAGES[a].n + ' to ' + STAGES[b].n;
+  var dflt = a === d0 && b === NEW, man = type === 'manual';
+  var la = dflt ? (man ? 'AI Transfer to Sales Staff (# of leads transferred to sales staff)' : 'Lead In (# of leads outreached by Origa AI)') : STAGES[a].n + ' (# of leads)';
+  var lb = dflt ? (man ? 'New (# of leads manually qualified by sales staff)' : 'New (# of leads qualified by Origa AI)') : STAGES[b].n + ' (# of leads)';
+  var lr = dflt ? (man ? '% of transferred leads qualified by sales staff' : '% of leads qualified by Origa AI') : '% from ' + STAGES[a].n + ' to ' + STAGES[b].n;
   return '<div class="legend" style="margin:10px 0 0"><span style="color:#A5A0E6"><i style="background:#C4C0EF"></i>' + la + '</span><span style="color:#4B43CC"><i style="background:#4B43CC"></i>' + lb + '</span><span style="color:#1E3A8A">-o- ' + lr + '</span></div>' + s;
 }
 
@@ -702,7 +706,7 @@ function render(){
     '<li><b>v2 · New Pre-Q stage “AI Transfer to Sales Staff”</b> (stage 4): after 2 days of Origa AI outreach, a lead still in AI Attempt Contact or AI Contacted moves here and is assigned to a sales staff to qualify manually in pre-Q.</li>' +
     '<li><b>v2 · Groups renamed:</b> “1. Origa AI” → <b>1. Pre-Q</b> (leads are not yet qualified by Origa or sales staff); “2. Sales Staff” → <b>2. Sales-Q</b> (leads are qualified and will be further nurtured to a SPA signed). Lead-level journey headers follow the same names.</li>' +
     '<li><b>Digital (Origa-qualified):</b> same as today, minus the transferred leads, so the Conversion table only counts leads Origa AI worked on. Pre-Q shows stages 1-3.</li>' +
-    '<li><b>Digital (manually qualified):</b> Pre-Q shows only AI Transfer to Sales Staff, then Sales-Q. 9×9 Conversion table from AI Transfer to Sales Staff, so you can see how many transferred leads sales staff qualify. No Origa chart.</li>' +
+    '<li><b>Digital (manually qualified):</b> Pre-Q shows only AI Transfer to Sales Staff, then Sales-Q. 9×9 Conversion table from AI Transfer to Sales Staff, so you can see how many transferred leads sales staff qualify. New Manual Qualification Rate (Month-on-Month) chart: AI Transfer to Sales Staff → New by month.</li>' +
     '<li><b>Non-digital:</b> Sales-Q only (New to SPA Signed), 8×8 Conversion table, no Origa chart.</li>' +
     '<li><b>Non-digital leads</b> are identified by their deal source (marked “[Non-Digital]” in the deal source name; list to be provided by SP Setia).</li>' +
     '<li><b>Lead-level journey:</b> “Lead type” column and filter in All leads; non-digital leads show “N/A” for Pre-Q stages instead of “Pending”. Negotiation column added (missing in live).</li>' +
@@ -738,6 +742,11 @@ function render(){
     var oHead = '<div class="sec-h"><div><h2>Origa AI Qualification Rate (Month-on-Month)</h2><div class="desc">% of leads qualified by Origa AI, by month.</div></div><div class="sec-ctl"><div class="pickers"><select data-pk="A">' + opt(S.pickA) + '</select>TO<select data-pk="B">' + opt(S.pickB) + '</select></div>%CH%</div></div>';
     h += section('origa', oHead, origaChart() + '<div class="foot">“All Stage TO All Stage” shows Lead In to New (Origa AI qualification). Pick any two stages to see that rate by month. Not affected by Comparison Type or Sales Rep.<br>Manually-qualified leads are now excluded from Lead In here, so the rate is higher than on the live dashboard (which divides by every digital lead).</div>');
   }
+  if (view === 'manual') {
+    var opt2 = function (cur) { return '<option value="">All Stage</option>' + stagesFor('manual').map(function (i) { return '<option value="' + i + '"' + (String(i) === String(cur) ? ' selected' : '') + '>' + STAGES[i].n + '</option>'; }).join(''); };
+    var mHead = '<div class="sec-h"><div><h2>Manual Qualification Rate (Month-on-Month) ' + newTag() + '</h2><div class="desc">% of leads transferred to sales staff that were manually qualified, by month.</div></div><div class="sec-ctl"><div class="pickers"><select data-pk="A">' + opt2(S.pickA) + '</select>TO<select data-pk="B">' + opt2(S.pickB) + '</select></div>%CH%</div></div>';
+    h += section('manualq', mHead, origaChart(null, null, false, 'manual') + '<div class="foot">“All Stage TO All Stage” shows AI Transfer to Sales Staff to New (manual qualification by sales staff). Pick any two stages to see that rate by month. Not affected by Comparison Type or Sales Rep.</div>');
+  }
   /* lead-level journey */
   var t = leadTable();
   var lHead = '<div class="sec-h"><div class="ljhead"><h2>Lead-level journey</h2><span class="sub">' + fmt(t.n) + ' leads. · newest Lead In first · chip shows time since the previous step</span></div><div class="ljctl">' +
@@ -751,7 +760,7 @@ function render(){
 document.addEventListener('click', function (e) {
   var b = e.target.closest('button, summary'); if (!b) return;
   if (b.tagName === 'SUMMARY') { S.notesOpen = !document.getElementById('notes').open; return; }
-  if (b.dataset.view) { S.view = b.dataset.view; S.page = 1; if (S.view !== 'all') S.ltype = ''; render(); }
+  if (b.dataset.view) { S.view = b.dataset.view; S.page = 1; S.pickA = ''; S.pickB = ''; if (S.view !== 'all') S.ltype = ''; render(); }
   else if (b.dataset.fm) { S.funnelMode = b.dataset.fm; render(); }
   else if (b.dataset.col) { S.collapsed[b.dataset.col] = !S.collapsed[b.dataset.col]; render(); }
   else if (b.dataset.pg) { var n = Math.max(1, Math.ceil(ljRows().length / S.size)); S.page = { first: 1, prev: S.page - 1, next: S.page + 1, last: n }[b.dataset.pg]; render(); }
@@ -826,8 +835,8 @@ function openReport(){
   // appendix divider
   page(hd() + '<div class="rp-div"><h1>Appendix</h1><span style="font-size:14px;color:#374151">The same visuals, one lead type at a time. Optional reading.</span><div class="rp-list">' +
     '<div><b>Appendix 1</b><span><strong>Digital (Origa-qualified)</strong><small>Sales Funnel, Origa AI Qualification Rate, Stage X to Stage Y Rate</small></span><small>Page 5 - 8</small></div>' +
-    '<div><b>Appendix 2</b><span><strong>Digital (manually qualified)</strong><small>Sales Funnel and Stage X to Stage Y Rate, from AI Transfer to Sales Staff</small></span><small>Page 9 - 10</small></div>' +
-    '<div><b>Appendix 3</b><span><strong>Non-digital</strong><small>Sales Funnel and Stage X to Stage Y Rate, from New</small></span><small>Page 11 - 12</small></div></div></div>');
+    '<div><b>Appendix 2</b><span><strong>Digital (manually qualified)</strong><small>Sales Funnel, Manual Qualification Rate, Stage X to Stage Y Rate</small></span><small>Page 9 - 11</small></div>' +
+    '<div><b>Appendix 3</b><span><strong>Non-digital</strong><small>Sales Funnel and Stage X to Stage Y Rate, from New</small></span><small>Page 12 - 13</small></div></div></div>');
   // appendix 1
   page(hd() + '<div class="rp-card"><h3>Appendix 1 · Digital (Origa-qualified) · Sales Funnel (Current)</h3><div class="desc">' + DESC.origa + '</div>' + funnelChart(by.origa, 'origa', true, 1) + '</div>');
   page(hd() + '<div class="rp-card"><h3>Appendix 1 · Sales Funnel (Current) <span style="font-weight:400;font-size:12px;color:#6B7280">continued</span></h3>' + funnelChart(by.origa, 'origa', true, 2) + '</div>');
@@ -837,7 +846,8 @@ function openReport(){
   [['manual', 2], ['nd', 3]].forEach(function (x) {
     var k = x[0];
     page(hd() + '<div class="rp-card"><h3>Appendix ' + x[1] + ' · ' + TYPES[k].n + ' · Sales Funnel (Current)</h3><div class="desc">' + DESC[k] + '</div>' + funnelChart(by[k], k, true) + '</div>');
-    page(hd() + '<div class="rp-card"><h3>Appendix ' + x[1] + ' · ' + TYPES[k].n + ' · Stage X to Stage Y Rate (Conversion)</h3><div class="desc">% of leads that moved from one stage to a later one, starting at New. Contains only ' + TYPES[k].n + ' leads.</div>' + convTable(by[k], k) + (k === 'nd' ? '<div class="note">KIV: walk-in leads should start at Sales Gallery Visit. For now all non-digital leads start at New.</div>' : '') + '</div>');
+    if (k === 'manual') page(hd() + '<div class="rp-card"><h3>Appendix 2 · Manual Qualification Rate (Month-on-Month)</h3><div class="desc">% of leads transferred to sales staff that were manually qualified, by month.</div>' + origaChart(1040, 380, true, 'manual') + '</div>');
+    page(hd() + '<div class="rp-card"><h3>Appendix ' + x[1] + ' · ' + TYPES[k].n + ' · Stage X to Stage Y Rate (Conversion)</h3><div class="desc">% of leads that moved from one stage to a later one, starting at ' + STAGES[firstStage(k)].n + '. Contains only ' + TYPES[k].n + ' leads.</div>' + convTable(by[k], k) + (k === 'nd' ? '<div class="note">KIV: walk-in leads should start at Sales Gallery Visit. For now all non-digital leads start at New.</div>' : '') + '</div>');
   });
   var total = pages.length;
   document.getElementById('rp-pages').innerHTML = pages.map(function (p, i) { return '<div class="rp-page">' + p + '<div class="rp-ft">Page ' + (i + 1) + ' of ' + total + '</div></div>'; }).join('');
