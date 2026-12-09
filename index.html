@@ -417,8 +417,14 @@ LEADS.sort(function (a, b) { return b.entry - a.entry; });
 var P_WALK = {9:.27,10:.72,11:.86};
 var ND2 = LEADS.filter(function (L) { return L.type === 'nd'; }).map(function (L) {
   if (L.cat !== 'Walk-in') return L;
-  var W = Object.assign({}, L, { ts: new Array(12).fill(null), walk: true, price: 0 });
-  W.ts[SGV] = L.ts[NEW]; progress(W, SGV, P_WALK); finish(W); return W;
+  // same lead, same outcome: only the entry stage changes (walk-in visit = Sales Gallery Visit)
+  var W = Object.assign({}, L, { ts: L.ts.slice(), walk: true });
+  for (var s = NEW; s < SGV; s++) W.ts[s] = null;
+  W.ts[SGV] = L.entry;
+  for (var s2 = SGV + 1; s2 <= LAST; s2++) if (W.ts[s2] != null && W.ts[s2] < W.ts[SGV]) W.ts[s2] = null;
+  var f = SGV; for (var s3 = SGV; s3 <= LAST; s3++) if (W.ts[s3] != null) f = s3;
+  W.furthest = f; W.cur = f; W.fv = false;
+  return W;
 });
 
 /* ---------- state ---------- */
