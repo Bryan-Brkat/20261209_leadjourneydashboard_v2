@@ -268,8 +268,7 @@ var VIEWS = [
   {k:'all', n:'All leads'},
   {k:'origa', n:'Digital (Origa-qualified)'},
   {k:'manual', n:'Digital (manually qualified)'},
-  {k:'nd', n:'Non-digital'},
-  {k:'nd2', n:'Non-digital v2'}
+  {k:'nd', n:'Non-digital'}
 ];
 var SGV = 8;
 function firstStage(view){ return view === 'manual' ? TR : (view === 'nd' || view === 'nd2') ? NEW : 0; }
@@ -730,7 +729,6 @@ function render(){
     '<li><b>v2 · Groups renamed:</b> “1. Origa AI” → <b>1. Pre-Q</b> (leads are not yet qualified by Origa or sales staff); “2. Sales Staff” → <b>2. Sales-Q</b> (leads are qualified and will be further nurtured to a SPA signed). Lead-level journey headers follow the same names.</li>' +
     '<li><b>Digital (Origa-qualified):</b> same as today, minus the transferred leads, so the Conversion table only counts leads Origa AI worked on. Pre-Q shows stages 1-3.</li>' +
     '<li><b>Digital (manually qualified):</b> Pre-Q shows only AI Transfer to Sales Staff, then Sales-Q. 9×9 Conversion table from AI Transfer to Sales Staff, so you can see how many transferred leads sales staff qualify. New Manual Qualification Rate (Month-on-Month) chart: AI Transfer to Sales Staff → New by month.</li>' +
-    '<li><b>Non-digital v2 (proposal):</b> walk-in leads start at Sales Gallery Visit. Conversion cells = of the leads that reached the row stage, % that also reached the column stage, so walk-ins only count from Sales Gallery Visit onwards and nothing is inflated. Footnote reconciles the total (entered at New + walk-ins).</li>' +
     '<li><b>Non-digital:</b> Sales-Q only (New to SPA Signed), 8×8 Conversion table, no Origa chart.</li>' +
     '<li><b>Non-digital leads</b> are identified by their deal source (marked “[Non-Digital]” in the deal source name; list to be provided by SP Setia).</li>' +
     '<li><b>Lead-level journey:</b> “Lead type” column and filter in All leads; non-digital leads show “N/A” for Pre-Q stages instead of “Pending”. Negotiation column added (missing in live).</li>' +
