@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Outperform · Lead Journey Report (mockup v2 · Pre-Q / Sales-Q)</title>
+<meta name="claude:search" content="Mockup of a CRM lead journey dashboard with sample data. A new Report Summary section shows a trapezoid key-funnel diagram and a stage-by-stage sales funnel conversion diagram with follow-up consistency targets, switchable by lead type and filters.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -139,6 +140,8 @@ table.lj{border-collapse:separate;border-spacing:0;font-size:11.5px;min-width:10
 .note{background:#FFFBEB;border:1px solid var(--amber-bd);border-radius:6px;padding:8px 12px;font-size:11.5px;color:#78350F;margin-top:10px;line-height:1.55}
 .note b{font-weight:600}
 .lt{display:flex;flex-direction:column;gap:6px}
+.row-top>.grow{flex:1}
+.subsel{height:32px;border:1px solid var(--pri);border-radius:6px;padding:0 10px;font-size:12.5px;min-width:190px;color:var(--pri);background:#fff}
 .lt .l{font-size:10.5px;font-weight:600;display:flex;gap:6px;align-items:center}
 .ltseg{display:flex}
 .ltseg button{border:1px solid #D9D9D9;margin-left:-1px;background:#fff;border-radius:0;height:32px;padding:0 16px;font-size:12.5px;cursor:pointer;color:#374151;white-space:nowrap;position:relative}
@@ -191,6 +194,46 @@ table.hl{width:100%;border-collapse:collapse;margin-top:8px}
   body.printing .rp-page{box-shadow:none;page-break-after:always}
   .rp-page *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* report summary (p.2 Key Funnel Numbers + Appendix 1 Sales Funnel Conversion) */
+.rs-tag{font-size:10.5px;color:#1D4ED8;background:#E8F1FF;border-radius:4px;padding:2px 7px;font-weight:500;margin-left:6px}
+.kf{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,40fr) minmax(0,26fr);column-gap:22px;margin-top:16px}
+.kf .kl{display:flex;flex-direction:column;justify-content:center;border-bottom:1px dashed #E5E7EB;padding:6px 0;min-height:96px}
+.kf .kl b{font-size:13.5px;font-weight:600;color:#111827;line-height:1.3}
+.kf .kl small{font-size:10.5px;color:#6B7280;line-height:1.45;margin-top:3px}
+.kf .kc{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:96px;margin-bottom:4px;text-align:center}
+.kf .kc .n{font-size:30px;font-weight:700;color:#1E3A8A;line-height:1.1}
+.kf .kc .s{font-size:12px;color:#1E3A8A;margin-top:3px}.kf .kc .s b{font-weight:700}
+.kf .kr{display:flex;align-items:center;min-height:96px}
+.bn{display:inline-flex;width:18px;height:18px;border-radius:50%;background:#1E3A8A;color:#fff;font-size:10px;font-weight:700;align-items:center;justify-content:center;flex-shrink:0}
+.pp{border-radius:5px;padding:1px 6px;font-weight:700}
+.pp.bad{background:#FDBA74;color:#7C2D12}.pp.good{background:#BBF7D0;color:#14532D}
+.fc{border:1px solid var(--line);border-left:3px solid #F28C28;border-radius:6px;padding:9px 12px;font-size:11px;line-height:1.5;width:100%}
+.fc.good{border-left-color:#16A34A}
+.fc .t{display:flex;align-items:center;gap:7px}
+.st-bad{background:#FFE4CC;color:#C2410C;font-size:8.5px;font-weight:700;border-radius:3px;padding:2px 5px;margin-left:auto;white-space:nowrap}
+.st-good{background:#DCFCE7;color:#15803D;font-size:8.5px;font-weight:700;border-radius:3px;padding:2px 5px;margin-left:auto;white-space:nowrap}
+.fc .ns{margin:4px 0 0 25px}.fc .ns b{color:#EA580C}
+.kh{font-size:10.5px;font-weight:700;color:#111827;letter-spacing:.03em;margin-bottom:6px}
+.sc-head,.sc-body{display:grid;grid-template-columns:120px minmax(0,1fr) 92px 280px 360px;align-items:center;column-gap:14px;row-gap:4px}
+.sc-head{font-size:10px;color:#4B5563;letter-spacing:.03em;margin:16px 0 6px;padding:0 10px}
+.sc-grp{border:1.5px solid #94A3B8;border-radius:8px;padding:6px 10px 8px;margin-top:8px}
+.sc-grp .gt{font-size:10.5px;color:#4B5563;padding:2px 0 6px;border-bottom:1px solid #E5E7EB;margin-bottom:2px}.sc-grp .gt b{font-weight:700;color:#111827;letter-spacing:.03em}
+.sc-row{display:contents}.sc-row>*{min-height:42px}.sc-row>.pc,.sc-row>.fb{min-height:0}
+.sc-sep{grid-column:1/-1;border-top:1px dashed #94A3B8;height:0;min-height:0!important}
+.sc-row .gl{display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:10px;color:#6B7280}
+.sc-row .gl span{display:block;border:1px solid #94A3B8;border-radius:14px;padding:4px 0;font-size:11.5px;font-weight:600;color:#1E3A8A;background:#F1F5F9;margin-bottom:3px}
+.sc-row .sn{display:flex;gap:9px;align-items:center}
+.sc-row .sn i{font-style:normal;width:22px;height:22px;border-radius:50%;border:1.5px solid #94A3B8;color:#64748B;font-size:10.5px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.sc-row .sn i.o{border-color:#F28C28;color:#C2410C;background:#FFF4E8}.sc-row .sn i.b{border-color:#3B82F6;color:#1D4ED8}
+.sc-row .sn b{font-size:13px;font-weight:500;display:block;line-height:1.2}.sc-row .sn small{font-size:9.5px;color:#6B7280;line-height:1.3;display:block}
+.sc-row .pc{border:1px solid #CBD5E1;border-radius:14px;text-align:center;font-size:12px;font-weight:600;color:#1E3A8A;padding:4px 0;background:#F8FAFC}
+.sc-row .fb{height:40px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#1E3A8A}
+.sc-row .rt{display:flex;align-items:center;gap:6px;font-size:12px;color:#C2410C;font-weight:600}
+.sc-row .rt .ar{color:#F28C28;font-size:16px;line-height:1}
+.sc-row .rt .pl{border:1.5px solid #F28C28;background:#FFE7CF;border-radius:14px;padding:2px 10px 2px 4px;display:inline-flex;align-items:center;gap:6px}
+.sc-cards{display:flex;flex-direction:column;gap:6px;align-self:center}.sc-cards .fc{padding:6px 10px;font-size:10px;line-height:1.4}.sc-cards .ns{margin-top:2px}
+.sc-leg{display:flex;gap:12px;justify-content:flex-end}.sc-leg span{display:inline-flex;align-items:center;gap:4px}.sc-leg i{width:9px;height:9px;border-radius:50%;border:1.5px solid}
 </style>
 </head>
 <body>
@@ -262,15 +305,17 @@ var TYPES = {
   origa:  {n:'Digital (Origa-qualified)', s:'Digital · Origa', c:'var(--t-origa)', hex:'#3B82F6'},
   manual: {n:'Digital (manually qualified)', s:'Digital · Manual', c:'var(--t-manual)', hex:'#8B5CF6'},
   nd:     {n:'Non-digital', s:'Non-digital', c:'var(--t-nd)', hex:'#F59E0B'},
+  dig:    {n:'Digital (all)', s:'Digital', c:'var(--t-origa)', hex:'#3B82F6'},
   nd2:    {n:'Non-digital v2', s:'Non-digital v2', c:'var(--t-nd)', hex:'#F59E0B'}
 };
 var VIEWS = [
   {k:'all', n:'All leads'},
-  {k:'origa', n:'Digital (Origa-qualified)'},
-  {k:'manual', n:'Digital (manually qualified)'},
+  {k:'dig', n:'Digital'},
   {k:'nd', n:'Non-digital'}
 ];
 var SGV = 8;
+function isMix(v){ return v === 'all' || v === 'dig'; }
+function isDig(v){ return v === 'dig' || v === 'origa' || v === 'manual'; }
 function firstStage(view){ return view === 'manual' ? TR : (view === 'nd' || view === 'nd2') ? NEW : 0; }
 /* stages each view counts (Pre-Q + Sales-Q) */
 function stagesFor(view){
@@ -412,6 +457,17 @@ BUS.forEach(function (bu) {
   }
 });
 LEADS.sort(function (a, b) { return b.entry - a.entry; });
+/* Walk-in leads (Microsoft Form at the sales gallery) start at Sales Gallery Visit:
+   the form creates the lead and it moves straight from New to Sales Gallery Visit at the same moment */
+LEADS.forEach(function (L) {
+  if (L.type !== 'nd' || L.cat !== 'Walk-in') return;
+  var t0 = L.ts[NEW];
+  for (var s = NEW; s <= SGV; s++) L.ts[s] = t0;
+  for (var s2 = SGV + 1; s2 <= LAST; s2++) L.ts[s2] = null;
+  L.earlyLost = false; L.price = 0; L.outcome = null;
+  progress(L, SGV, {9:.27,10:.72,11:.86});   // onward from the gallery visit
+  finish(L);
+});
 /* Non-digital v2: walk-in leads enter at Sales Gallery Visit (stage 9) instead of New */
 var P_WALK = {9:.27,10:.72,11:.86};
 var ND2 = LEADS.filter(function (L) { return L.type === 'nd'; }).map(function (L) {
@@ -431,7 +487,7 @@ var S = {
   view: 'all',
   cmp: 'l30', refStart: '2026-11-08', refEnd: '2026-12-08', bu: '', rep: '',
   applied: null,
-  funnelMode: 'chart',
+  funnelMode: 'chart', rsMode: 'key',
   collapsed: {},
   pickA: '', pickB: '',
   outcome: '', ltype: '', q: '', page: 1, size: 100
@@ -453,7 +509,7 @@ function scoped(view){
     if (L.entry < w[0] || L.entry > w[1]) return false;
     if (A.bu && L.bu.name !== A.bu) return false;
     if (A.rep && L.rep !== A.rep) return false;
-    return view === 'all' || L.type === view || (view === 'nd2' && L.type === 'nd');
+    return view === 'all' || L.type === view || (view === 'dig' && L.type !== 'nd') || (view === 'nd2' && L.type === 'nd');
   });
 }
 
@@ -474,6 +530,94 @@ function stageDef(i, view){
   return 'Stage ' + (i + 1) + ': ' + d;
 }
 
+
+/* =====================================================================
+   REPORT SUMMARY · same two diagrams as the biweekly report
+   (p.2 Key Funnel Numbers, Appendix 1 Sales Funnel Conversion)
+   ===================================================================== */
+var TARGET = 95;
+function p1(a, b){ return (b ? a / b * 100 : 0).toFixed(1) + '%'; }
+function fShade(i, n){ var a = [191,219,254], b = [232,242,255], t = n > 1 ? i / (n - 1) : 0; return 'rgb(' + a.map(function (v, k) { return Math.round(v + (b[k] - v) * t); }).join(',') + ')'; }
+function fClip(i, n, total){ var A = (total * i / n) / 2, B = (total * (i + 1) / n) / 2; return 'polygon(' + A.toFixed(1) + '% 0,' + (100 - A).toFixed(1) + '% 0,' + (100 - B).toFixed(1) + '% 100%,' + B.toFixed(1) + '% 100%)'; }
+function fuCard(no, label, v, ns){
+  var good = v > TARGET;
+  return '<div class="fc' + (good ? ' good' : '') + '"><div class="t"><span class="bn">' + no + '</span><span>' + label + ': <b>' + v.toFixed(1) + '%</b> vs ' + TARGET.toFixed(1) + '% target</span>' + (good ? '<span class="st-good">GOOD</span>' : '<span class="st-bad">ATTENTION NEEDED</span>') + '</div><div class="ns"><b>Next step:</b> ' + (good ? 'None. Keep it up.' : ns) + '</div></div>';
+}
+var NS1 = 'BU Admins to follow up with the sales team to actively check Outperform for leads assigned to them.';
+var NS2 = 'BU Admins to follow up with the sales team to reach out to the leads assigned to them.';
+function keyRows(view, leads){
+  var R = reached(leads), q = R[NEW];
+  var split = ['origa', 'manual', 'nd'].map(function (k) { return TYPES[k].s + ' ' + fmt(leads.filter(function (L) { return L.type === k && hit(L, NEW); }).length); }).join(' · ');
+  var top = {
+    origa:  [0, '# of leads generated for Origa AI outreach', 'Number of leads generated through digital sources (e.g., campaigns, website) that were assigned to but not yet reached out by Origa (i.e., calls, messages)'],
+    manual: [TR, '# of leads transferred to sales staff', 'Number of digital leads still in AI Attempt Contact or AI Contacted after 2 days of Origa AI outreach, assigned to sales staff to qualify manually'],
+  }[view];
+  var qLab = { all: ['# of qualified leads (all lead types)', 'Number of leads qualified (by Origa AI or sales staff) or entered as non-digital leads, and assigned to sales staff'],
+               origa: ['# of leads qualified by Origa AI', 'Number of leads strictly qualified by Origa and assigned to sales staff. Excludes leads that were manually qualified by sales staff'],
+               manual: ['# of leads manually qualified by sales staff', 'Number of transferred leads that sales staff qualified manually in pre-Q'],
+               nd: ['# of non-digital leads assigned to sales staff', 'Number of leads from non-digital deal sources (e.g., manual entry, roadshow, walk-in) assigned to sales staff'] }[view];
+  var rows = [];
+  if (top) rows.push({ s: top[0], t: top[1], d: top[2], n: R[top[0]] });
+  rows.push({ s: NEW, t: qLab[0], d: qLab[1], n: q, sub: top ? '<b>' + p1(q, R[top[0]]) + '</b> of ' + (view === 'origa' ? 'leads generated' : 'leads transferred') + ' (' + fmt(q) + ' ÷ ' + fmt(R[top[0]]) + ')' : (view === 'all' ? split : '') });
+  rows.push({ s: FV, t: '# of qualified leads acknowledged by sales staff', d: 'Number of qualified leads acknowledged by sales staff in Outperform', n: R[FV], b: 1 });
+  rows.push({ s: 6, t: '# of qualified leads reached out by sales staff', d: 'Number of qualified leads reached out by sales staff (e.g., calls, messages), but no reply from qualified leads yet', n: R[6], b: 2 });
+  rows.push({ s: SGV, t: '# of qualified leads who visited sales gallery', d: 'Number of qualified leads that have visited the sales gallery', n: R[SGV] });
+  return { rows: rows, R: R, q: q };
+}
+function keyFunnel(leads, view){
+  var K = keyRows(view, leads), n = K.rows.length, q = K.q;
+  var v1 = q ? K.R[FV] / q * 100 : 0, v2 = q ? K.R[6] / q * 100 : 0;
+  var h = '<div class="kf">';
+  K.rows.forEach(function (r, i) {
+    var sub = r.sub || '';
+    if (r.b) { var v = r.b === 1 ? v1 : v2; sub = '<span class="bn">' + r.b + '</span> <span class="pp ' + (v > TARGET ? 'good' : 'bad') + '">' + v.toFixed(1) + '%</span> of qualified leads (' + fmt(r.n) + ' ÷ ' + fmt(q) + ')'; }
+    else if (r.s === SGV) sub = '<b>' + p1(r.n, q) + '</b> of qualified leads (' + fmt(r.n) + ' ÷ ' + fmt(q) + ')';
+    h += '<div class="kl"><b>' + r.t + '</b><small>' + r.d + '</small></div>';
+    h += '<div class="kc" style="background:' + fShade(i, n) + ';clip-path:' + fClip(i, n, 42) + '"><span class="n">' + fmt(r.n) + '</span>' + (sub ? '<span class="s">' + sub + '</span>' : '') + '</div>';
+    h += '<div class="kr">' + (r.b === 1 ? '<div style="width:100%"><div class="kh">SALES FOLLOW-UP CONSISTENCY</div>' + fuCard(1, 'Acknowledged', v1, NS1) + '</div>' : r.b === 2 ? fuCard(2, 'Reached out', v2, NS2) : '') + '</div>';
+  });
+  h += '</div><div class="foot">Target: qualified leads are acknowledged and reached out to within 24 hours of assignment (above 95.0% = Good). Counts = leads that reached each stage in the selected period, so they match the first column of the Conversion table.</div>';
+  return h;
+}
+function convDiagram(leads, view){
+  if (view === 'all') return '<div class="note" style="margin-top:14px">Pick a lead type to see the Sales Funnel Conversion. Lead types start at different stages, so it is not shown for All leads (same as the Conversion table).</div>';
+  var R = reached(leads), list = stagesFor(view), f0 = list[0], q = R[NEW], n = list.length;
+  var v1 = q ? R[FV] / q * 100 : 0, v2 = q ? R[6] / q * 100 : 0;
+  var pr = preRange(view), pre = list.filter(function (s) { return pr && s <= pr[1]; }), sq = list.filter(function (s) { return s >= NEW; });
+  var gi = 0;
+  var row = function (s, glab, gspan, dash) {
+    var cls = s >= NEW && s <= 6 ? 'o' : s > 6 ? 'b' : '';
+    var h = (dash ? '<div class="sc-sep"></div>' : '') + '<div class="sc-row">';
+    h += glab != null ? '<div class="gl" style="grid-row:span ' + gspan + '">' + glab + '</div>' : '';
+    h += '<div class="sn"><i class="' + cls + '">' + (s + 1) + '</i><div><b>' + STAGES[s].n + '</b><small>' + stageDef(s, view).replace(/^Stage \d+: /, '') + '</small></div></div>';
+    h += '<div class="pc">' + p1(R[s], R[f0]) + '</div>';
+    h += '<div class="fb" style="background:' + fShade(gi, n) + ';clip-path:' + fClip(gi, n, 60) + '">' + fmt(R[s]) + '</div>';
+    gi++;
+    return h;
+  };
+  var h = '<div class="sc-head"><span></span><span>STAGE IN OUTPERFORM</span><span style="text-align:center">% OF ' + STAGES[f0].n.toUpperCase() + '</span><span style="text-align:center">LEADS (COUNT)</span><span class="sc-leg"><span><i style="border-color:#F28C28"></i>Sales follow-up consistency</span><span><i style="border-color:#3B82F6"></i>Conversion progression</span></span></div>';
+  if (pre.length) {
+    h += '<div class="sc-grp"><div class="gt"><b>PRE-Q</b> · Leads are not yet qualified by Origa or sales staff.</div><div class="sc-body">';
+    pre.forEach(function (s, k) {
+      h += row(s, k === 0 ? '<span>' + (view === 'manual' ? 'Sales staff' : 'Origa AI') + '</span>Stage' + (pre.length > 1 ? 's ' + (pre[0] + 1) + '–' + (pre[pre.length - 1] + 1) : ' ' + (pre[0] + 1)) : null, pre.length);
+      h += '<div></div></div>';
+    });
+    h += '</div></div>';
+  }
+  h += '<div class="sc-grp"><div class="gt"><b>SALES-Q</b> · Leads are qualified and will be further nurtured to a SPA signed.</div><div class="sc-body">';
+  var op = sq.filter(function (s) { return s <= 9; }), mh = sq.filter(function (s) { return s >= 10; });
+  op.forEach(function (s, k) {
+    h += row(s, k === 0 ? '<span>Outperform</span>Stages ' + (op[0] + 1) + '–' + (op[op.length - 1] + 1) : null, op.length);
+    if (s === FV) h += '<div class="rt"><span class="ar">◀</span><span class="pl"><span class="bn">1</span>' + v1.toFixed(1) + '% of New</span></div>';
+    else if (s === 6) h += '<div class="rt"><span class="ar">◀</span><span class="pl"><span class="bn">2</span>' + v2.toFixed(1) + '% of New</span></div>';
+    else if (s === 7) h += '<div class="sc-cards" style="grid-row:span 3">' + fuCard(1, 'Acknowledged', v1, NS1) + fuCard(2, 'Reached out', v2, NS2) + '</div>';
+    else if (s === NEW || s > 9) h += '<div></div>';
+    h += '</div>';
+  });
+  mh.forEach(function (s, k) { h += row(s, k === 0 ? '<span>MHub</span>Stages ' + (mh[0] + 1) + '–' + (mh[mh.length - 1] + 1) : null, mh.length, k === 0) + '<div></div></div>'; });
+  h += '</div></div><div class="foot">% = share of leads at ' + STAGES[f0].n + ' that reached each stage. ① = First Viewed ÷ New, ② = Pending Response ÷ New. Counts match the first column of the Conversion table.</div>';
+  return h;
+}
 /* =====================================================================
    SALES FUNNEL (CURRENT)
    ===================================================================== */
@@ -508,7 +652,7 @@ function funnelGroup(rows, from, to, view, title, gTip, compact){
   var g = groupTotals(rows, from, to);
   var hasFV = from <= FV && to >= FV;
   var h = '<div class="grp-h"><b>' + title + ' ' + info(title, gTip) + '</b><span>' + fmt(g.o + g.l) + ' Total Leads: ' + fmt(g.o) + ' Open Leads and ' + fmt(g.l) + ' Lost Leads' + (hasFV ? ' (excluded First Viewed)' : '') + '</span></div>';
-  if (view === 'all') {
+  if (isMix(view)) {
     var mix = ['origa', 'manual', 'nd'].filter(function (k) { return g.t[k]; }).map(function (k) { return TYPES[k].n + ': ' + fmt(g.t[k]); }).join(' · ');
     h += '<div class="grp-mix">' + mix + '</div>';
   }
@@ -522,8 +666,8 @@ function funnelGroup(rows, from, to, view, title, gTip, compact){
       oParts = [{ v: r.o, c: isFV ? 'var(--fv-open)' : 'var(--open)' }];
       lParts = [{ v: r.l, c: isFV ? 'var(--fv-lost)' : 'var(--lost)' }];
     }
-    var oTip = view === 'all' ? ['origa', 'manual', 'nd'].map(function (k) { return TYPES[k].n + ': ' + r.open[k]; }).join('\n') : '';
-    var lTip = view === 'all' ? ['origa', 'manual', 'nd'].map(function (k) { return TYPES[k].n + ': ' + r.lost[k]; }).join('\n') : '';
+    var oTip = isMix(view) ? ['origa', 'manual', 'nd'].map(function (k) { return TYPES[k].n + ': ' + r.open[k]; }).join('\n') : '';
+    var lTip = isMix(view) ? ['origa', 'manual', 'nd'].map(function (k) { return TYPES[k].n + ': ' + r.lost[k]; }).join('\n') : '';
     h += '<div class="bar-row"' + (oTip ? tipAttr(STAGES[s].n + ' · open', oTip) : '') + '>' + barHTML(oParts, nm, SW) + '<span class="v">' + fmt(r.o) + '</span></div>';
     h += '<div class="bar-row"' + (lTip ? tipAttr(STAGES[s].n + ' · lost', lTip) : '') + '>' + barHTML(lParts, nm, SW) + '<span class="v red">' + fmt(r.l) + '</span></div>';
     h += '</div>';
@@ -538,7 +682,7 @@ function funnelGroup(rows, from, to, view, title, gTip, compact){
 }
 var G1_TIP = 'Pre-Q: Leads are not yet qualified by Origa or sales staff.';
 var G2_TIP = 'Sales-Q: Leads are qualified and will be further nurtured to a SPA signed.';
-function preRange(view){ return view === 'all' ? [0, TR] : view === 'origa' ? [0, 2] : view === 'manual' ? [TR, TR] : null; }
+function preRange(view){ return isMix(view) ? [0, TR] : view === 'origa' ? [0, 2] : view === 'manual' ? [TR, TR] : null; }
 function funnelChart(leads, view, compact, part){
   var rows = funnelData(leads, view), from = firstStage(view), h = '';
   var pr = preRange(view);
@@ -649,13 +793,13 @@ function short(ms){ if (ms < HR) return Math.max(1, Math.round(ms / MIN)) + 'm';
 function ymdT(t){ var d = new Date(t + 8 * HR).toISOString(); return [d.slice(0, 10), d.slice(11, 19)]; }
 function ljRows(){
   var L = scoped(S.view);
-  if (S.view === 'all' && S.ltype) L = L.filter(function (x) { return x.type === S.ltype; });
+  if (isMix(S.view) && S.ltype) L = L.filter(function (x) { return x.type === S.ltype; });
   if (S.outcome) L = L.filter(function (x) { return x.outcome === S.outcome; });
   if (S.q) { var q = S.q.toLowerCase(); L = L.filter(function (x) { return x.name.toLowerCase().indexOf(q) >= 0 || x.phone.indexOf(q) >= 0; }); }
   return L;
 }
 function leadTable(){
-  var rows = ljRows(), from = firstStage(S.view), all = S.view === 'all';
+  var rows = ljRows(), from = firstStage(S.view), all = isMix(S.view);
   var pages = Math.max(1, Math.ceil(rows.length / S.size)); if (S.page > pages) S.page = pages;
   var slice = rows.slice((S.page - 1) * S.size, S.page * S.size);
   var pinTot = Math.round(Math.max(1280, window.innerWidth) * 0.30);          // LEAD → Lead type = 30% of the screen
@@ -664,7 +808,7 @@ function leadTable(){
   var left = [], acc = 0; pinW.forEach(function (w) { left.push(acc); acc += w; });
   var pinH = ['LEAD', 'SALES REP · BU', 'Source Category', 'DEAL SOURCE', 'Outcome']; if (all) pinH.push('Lead type ' + newTag());
   var pin = function (i, tag, inner, extra) { return '<' + tag + ' class="pin" style="left:' + left[i] + 'px;min-width:' + pinW[i] + 'px;max-width:' + pinW[i] + 'px;white-space:normal' + (extra || '') + '"' + (tag === 'th' ? ' rowspan="2"' : '') + '>' + inner + '</' + tag + '>'; };
-  var cols = S.view === 'manual' || S.view === 'all' ? [0,1,2,3,4,5,6,7,8,9,10,11] : stagesFor(S.view);
+  var cols = S.view === 'manual' || isMix(S.view) ? [0,1,2,3,4,5,6,7,8,9,10,11] : stagesFor(S.view);
   var before = cols.filter(function (s) { return s < NEW; }), after = cols.filter(function (s) { return s >= NEW; });
   var h = '<div class="gridwrap"><table class="lj"><thead><tr>' + pinH.map(function (t, i) { return pin(i, 'th', t, i === pinH.length - 1 ? ';border-right:1px solid #DDD' : ''); }).join('');
   if (before.length) h += '<th class="grp" colspan="' + before.length + '">Pre-Q</th>';
@@ -710,6 +854,7 @@ var DESC = {
   all: 'Shows which deal stage every open lead is in right now, across all lead types. Digital leads start at Lead In; non-digital leads start at New.',
   origa: 'Shows which deal stages are every open Origa lead in right now. Contains Origa-qualified leads, plus digital leads Origa AI is still working on (Pre-Q stages 1-3).',
   manual: 'Shows which deal stages are every open manually-qualified lead in right now. Starts at AI Transfer to Sales Staff: Origa AI could not qualify these leads within 2 days, so a sales staff qualifies them in pre-Q.',
+  dig: 'Shows which deal stage every open digital lead is in right now, Origa-qualified and manually qualified together. Pick a Sub lead type to see the Conversion table and qualification rate chart for each.',
   nd: 'Shows which deal stages are every open non-digital lead in right now. Starts at New, because these leads do not go through Origa AI.',
   nd2: 'Shows which deal stages are every open non-digital lead in right now. Manual entry, roadshow and referral leads start at New; walk-in leads start at Sales Gallery Visit.'
 };
@@ -723,7 +868,7 @@ function render(){
   var h = '';
   /* notes for OP */
   h += '<details class="card notes-card"' + (S.notesOpen ? ' open' : '') + ' id="notes"><summary>Mockup notes for OP · what changes vs the live Lead Journey Report (click to ' + (S.notesOpen ? 'hide' : 'show') + ')</summary><ol>' +
-    '<li><b>New “Lead type” selector</b> (top left) with 4 views. It drives every section on the page, so the counts always match: Lead-level journey count = Sales Funnel total (open + lost) = first row of the Conversion table.</li>' +
+    '<li><b>New “Lead type” selector</b> (top left): All leads, Digital, Non-digital. Digital adds a <b>Sub lead type</b> filter (All, Origa-qualified, Manually qualified). It drives every section on the page, so the counts always match: Lead-level journey count = Sales Funnel total (open + lost) = first row of the Conversion table.</li>' +
     '<li><b>All leads:</b> Sales Funnel (Current) and Lead-level journey only. Bars show all lead types together (blue = open, red = lost); hover a bar to see the split by lead type. Conversion table and Origa chart are hidden because the lead types start at different stages.</li>' +
     '<li><b>v2 · New Pre-Q stage “AI Transfer to Sales Staff”</b> (stage 4): after 2 days of Origa AI outreach, a lead still in AI Attempt Contact or AI Contacted moves here and is assigned to a sales staff to qualify manually in pre-Q.</li>' +
     '<li><b>v2 · Groups renamed:</b> “1. Origa AI” → <b>1. Pre-Q</b> (leads are not yet qualified by Origa or sales staff); “2. Sales Staff” → <b>2. Sales-Q</b> (leads are qualified and will be further nurtured to a SPA signed). Lead-level journey headers follow the same names.</li>' +
@@ -736,8 +881,8 @@ function render(){
     '<li>All numbers are sample data. Comparison Type, Business Unit, Sales Rep, Stage cards / Funnel Chart, the stage pickers, outcome filter, search and pagination all work as in live.</li></ol></details>';
   /* top row: lead type + buttons */
   h += '<div class="row-top"><div class="lt"><span class="l">LEAD TYPE ' + info('Lead type', 'Choose which leads every section below counts.\nDigital leads come from digital deal sources and go through Pre-Q (Origa AI, then AI Transfer to Sales Staff if not qualified within 2 days).\nNon-digital leads enter at New.') + newTag() + '</span><div class="ltseg">' +
-    VIEWS.map(function (v) { return '<button data-view="' + v.k + '" class="' + (v.k === view ? 'on' : '') + '">' + v.n + '</button>'; }).join('') +
-    '</div></div><div class="acts"><button class="btn" id="exp"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6.5 1v8M3 6l3.5 3.5L10 6M1 11.5h11"/></svg>Export raw data</button><button class="btn" id="dl"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6.5 1v8M3 6l3.5 3.5L10 6M1 11.5h11"/></svg>Download</button></div></div>';
+    VIEWS.map(function (v) { var on = v.k === view || (v.k === 'dig' && isDig(view)); return '<button data-view="' + v.k + '" class="' + (on ? 'on' : '') + '">' + v.n + '</button>'; }).join('') +
+    '</div></div>' + (isDig(view) ? '<div class="lt"><span class="l">SUB LEAD TYPE ' + info('Sub lead type', 'Digital (Origa-qualified) = leads strictly qualified by Origa AI.\nDigital (manually qualified) = leads still in AI Attempt Contact or AI Contacted after 2 days of Origa AI outreach, transferred to a sales staff to qualify manually in pre-Q.') + newTag() + '</span><select class="subsel" data-sub="1">' + [['dig', 'All'], ['origa', 'Origa-qualified'], ['manual', 'Manually qualified']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === view ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>' : '') + '<div class="grow"></div><div class="acts"><button class="btn" id="exp"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6.5 1v8M3 6l3.5 3.5L10 6M1 11.5h11"/></svg>Export raw data</button><button class="btn" id="dl"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6.5 1v8M3 6l3.5 3.5L10 6M1 11.5h11"/></svg>Download</button></div></div>';
   /* filters */
   var refTip = 'REFERENCE PERIOD: ' + fmtD(S.cmp === 'custom' ? new Date(S.refStart).getTime() : NOW - (S.cmp === 'l90' ? 90 : 30) * DAY) + ' - ' + fmtD(S.cmp === 'custom' ? new Date(S.refEnd).getTime() : NOW);
   h += '<div class="card filters"><div class="fl"><span class="l">Comparison type ' + info('Description', refTip) + '</span><select data-f="cmp"><option value="l30"' + (S.cmp === 'l30' ? ' selected' : '') + '>Last 30 Days</option><option value="l90"' + (S.cmp === 'l90' ? ' selected' : '') + '>Last 90 Days</option><option value="custom"' + (S.cmp === 'custom' ? ' selected' : '') + '>Custom</option></select></div>';
@@ -750,11 +895,11 @@ function render(){
   var fHead = '<div class="sec-h"><div><h2>Sales Funnel (Current)</h2><div class="desc">' + DESC[view] + DEFS + '</div></div><div class="sec-ctl">' + chip + '<div class="seg"><button data-fm="cards" class="' + (S.funnelMode === 'cards' ? 'on' : '') + '">Stage cards</button><button data-fm="chart" class="' + (S.funnelMode === 'chart' ? 'on' : '') + '">Funnel Chart</button></div>%CH%</div></div>';
   var fBody = '';
   if (view === 'nd2') fBody += '<div class="note"><b>Non-digital v2:</b> walk-in leads (sales gallery walk-in deal source) start at <b>Sales Gallery Visit</b>. Manual entry, roadshow and referral leads start at New. The conversion table counts each lead only from the stage it entered, so walk-ins do not inflate the New → Sales Gallery Visit rate.</div>';
-  if (view === 'nd') fBody += '<div class="note"><b>KIV · walk-in leads:</b> leads from a walk-in sales gallery deal source should start at <b>Sales Gallery Visit</b> (stage 8), not New. For now every non-digital lead (manual entry, roadshow, walk-in) starts at New. To be confirmed with SP Setia.</div>';
+  if (view === 'nd') fBody += '<div class="note"><b>Walk-in leads:</b> leads from the walk-in deal source (Microsoft Form at the sales gallery) start at <b>Sales Gallery Visit</b>. They pass New, First Viewed, Pending Response and Contacted at the same time the form is submitted. Manual entry, roadshow and referral leads start at New.</div>';
   if (view === 'manual') fBody += '<div class="note">These leads were with Origa AI first. Their Lead In / AI Attempt Contact / AI Contacted history stays visible in the Lead-level journey, but the funnel and conversion table start at <b>AI Transfer to Sales Staff</b> so they are not double-counted with Digital (Origa-qualified).</div>';
   fBody += S.funnelMode === 'cards' ? stageCards(leads, view) : funnelChart(leads, view);
   /* Stage X to Stage Y Rate: nested in the funnel card, Funnel Chart view only (as in live) */
-  if (view !== 'all' && S.funnelMode === 'chart') {
+  if (!isMix(view) && S.funnelMode === 'chart') {
     var f0 = firstStage(view), R = reached(leads);
     fBody += '<div class="inner"><div class="sec-h"><div><h3>Stage X to Stage Y Rate (Conversion)</h3><div class="desc">% of leads that moved from one stage to a later one. For example, if the “' + STAGES[f0].n + '” figure is 100 and the “' + STAGES[f0 + 2].n + '” figure is 80, the rate from ' + STAGES[f0].n + ' to ' + STAGES[f0 + 2].n + ' is 80%. Contains only ' + TYPES[view].n + ' leads.</div></div><div class="sec-ctl">' + chip + '</div></div>' + convTable(leads, view) + '<div class="foot">Each cell is the share of leads that reached the row stage (X) and went on to reach the column stage (Y).<br>' + (view === 'nd2' ? (function () { var w = leads.filter(function (L) { return L.walk; }).length; return fmt(leads.length) + ' total leads = ' + fmt(leads.length - w) + ' entered at New (manual entry, roadshow, referral) + ' + fmt(w) + ' walk-ins entered at Sales Gallery Visit'; })() : fmt(R[f0]) + ' total leads') + '</div></div>';
   }
@@ -773,7 +918,7 @@ function render(){
   /* lead-level journey */
   var t = leadTable();
   var lHead = '<div class="sec-h"><div class="ljhead"><h2>Lead-level journey</h2><span class="sub">' + fmt(t.n) + ' leads. · newest Lead In first · chip shows time since the previous step</span></div><div class="ljctl">' +
-    (view === 'all' ? '<select data-lf="ltype"><option value="">All lead types</option>' + ['origa', 'manual', 'nd'].map(function (k) { return '<option value="' + k + '"' + (S.ltype === k ? ' selected' : '') + '>' + TYPES[k].n + '</option>'; }).join('') + '</select>' : '') +
+    (isMix(view) ? '<select data-lf="ltype"><option value="">All lead types</option>' + (view === 'dig' ? ['origa', 'manual'] : ['origa', 'manual', 'nd']).map(function (k) { return '<option value="' + k + '"' + (S.ltype === k ? ' selected' : '') + '>' + TYPES[k].n + '</option>'; }).join('') + '</select>' : '') +
     '<select data-lf="outcome"><option value="">All outcome</option>' + ['Open', 'Won', 'Lost'].map(function (o) { return '<option' + (S.outcome === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select><input type="search" data-lf="q" placeholder="Search by Lead name or phone" value="' + esc(S.q) + '"><button class="iconbtn" id="qbtn"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="4.5"/><path d="M10 10l3 3"/></svg></button>%CH%</div></div>';
   h += section('lj', lHead, t.html);
   document.getElementById('main').innerHTML = h;
@@ -783,7 +928,7 @@ function render(){
 document.addEventListener('click', function (e) {
   var b = e.target.closest('button, summary'); if (!b) return;
   if (b.tagName === 'SUMMARY') { S.notesOpen = !document.getElementById('notes').open; return; }
-  if (b.dataset.view) { S.view = b.dataset.view; S.page = 1; S.pickA = ''; S.pickB = ''; if (S.view !== 'all') S.ltype = ''; render(); }
+  if (b.dataset.view) { S.view = b.dataset.view; S.page = 1; S.pickA = ''; S.pickB = ''; if (!isMix(S.view)) S.ltype = ''; render(); }
   else if (b.dataset.fm) { S.funnelMode = b.dataset.fm; render(); }
   else if (b.dataset.col) { S.collapsed[b.dataset.col] = !S.collapsed[b.dataset.col]; render(); }
   else if (b.dataset.pg) { var n = Math.max(1, Math.ceil(ljRows().length / S.size)); S.page = { first: 1, prev: S.page - 1, next: S.page + 1, last: n }[b.dataset.pg]; render(); }
@@ -798,6 +943,7 @@ document.addEventListener('click', function (e) {
 document.addEventListener('change', function (e) {
   var t = e.target;
   if (t.dataset.f) { S[t.dataset.f] = t.value; if (t.dataset.f === 'bu') S.rep = ''; render(); }
+  else if (t.dataset.sub) { S.view = t.value; S.page = 1; S.pickA = ''; S.pickB = ''; if (!isMix(S.view)) S.ltype = ''; render(); }
   else if (t.dataset.pk) { S['pick' + t.dataset.pk] = t.value; render(); }
   else if (t.dataset.lf && t.dataset.lf !== 'q') { S[t.dataset.lf] = t.value; S.page = 1; render(); }
   else if (t.dataset.act === 'size') { S.size = +t.value; S.page = 1; render(); }
@@ -819,7 +965,7 @@ document.addEventListener('mouseover', function (e) {
 function exportCSV(){
   var rows = ljRows(), from = firstStage(S.view);
   var head = ['Lead', 'Phone', 'Sales rep', 'Business unit', 'Source category', 'Deal source', 'Outcome', 'Lead type'];
-  var cl = stagesFor(S.view === 'all' ? 'all' : S.view); cl.forEach(function (s) { head.push(STAGES[s].n); });
+  var cl = stagesFor(isMix(S.view) ? 'all' : S.view); cl.forEach(function (s) { head.push(STAGES[s].n); });
   head.push('SPA price (RM)', 'Current stage');
   var lines = [head];
   rows.forEach(function (L) {
