@@ -46,6 +46,21 @@ main{padding:14px 26px 40px;display:flex;flex-direction:column;gap:14px}
 .fl select,.fl input{height:30px;border:1px solid #D9D9D9;border-radius:6px;padding:0 8px;font-size:12px;min-width:176px;background:#fff;color:#111827}
 .fl select:disabled{background:#F5F5F5;color:#9CA3AF}
 .fl input[type=date]{min-width:150px}
+.ms{position:relative}
+.ms-b{height:30px;border:1px solid #D9D9D9;border-radius:6px;padding:0 8px;font-size:12px;width:210px;background:#fff;color:#111827;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;font-family:inherit}
+.ms-b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms.on .ms-b{border-color:var(--pri)}
+.ms-p{display:none;position:absolute;top:34px;left:0;z-index:40;width:290px;background:#fff;border:1px solid #E5E7EB;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:8px}
+.ms.on .ms-p{display:block}
+.ms-q{width:100%;height:30px;border:1px solid #D9D9D9;border-radius:6px;padding:0 8px;font-size:12px;margin-bottom:6px}
+.ms-l{max-height:260px;overflow-y:auto}
+.ms-l label{display:flex;align-items:center;gap:8px;font-size:12px;padding:5px 6px;border-radius:4px;cursor:pointer}
+.ms-l label:hover{background:#F3F6FF}
+.fl .ms-l input{accent-color:var(--pri);margin:0;height:14px;width:14px;min-width:0;padding:0;flex-shrink:0}
+.fl .ms-q{min-width:0}
+.ms-f{display:flex;justify-content:space-between;border-top:1px solid #EEE;margin-top:6px;padding-top:6px}
+.ms-f button{border:0;background:none;color:var(--pri);font-size:12px;cursor:pointer;font-family:inherit}
+
 .grow{flex:1}
 .i{display:inline-flex;width:14px;height:14px;border:1.3px solid currentColor;border-radius:50%;font-size:9px;font-style:normal;font-weight:700;align-items:center;justify-content:center;cursor:help;color:#374151;font-family:Georgia,serif}
 .blue{color:var(--pri)}
@@ -483,17 +498,34 @@ var ND2 = LEADS.filter(function (L) { return L.type === 'nd'; }).map(function (L
   return W;
 });
 
+/* ---------- opportunity source (source channel), list from Outperform's active opportunity source channels ---------- */
+var SRC_CHANNELS = ["BILLBOARD", "BUYER GET BUYER", "CALL IN", "CONTRACTORS/SUPPLIERS LIST", "DIRECT MAILER", "E-TICKETING", "EVENT", "EXHIBITION", "FACEBOOK", "FESTIVE PROMOTION", "FLYER", "FROM FRIENDS", "IMMEDIATE FAMILY", "INSTAGRAM", "INTERNET ADVERTISEMENT", "INVITATION LETTER / CARD", "IPROPERTY", "MAGAZINE", "MESSAGE BIRD", "NEWSPAPER ADVERTISEMENT", "NUPROP", "ONLINE NEWSPAPER", "OTHER (DIGITAL)", "OTHER (NON-DIGITAL)", "OUTDOOR MEDIA", "PASS BY", "PRODUCT EXHIBITION", "PROPERTY AGENT", "PROPERTYGURU", "RECOMMENDATION BY BUSINESEE ASSOCIATES", "REPEAT PURCHASER", "ROADSHOW", "SETIA ON THE GO", "SETIA PRIVILEGE PROGRAM", "SETIA STAFF", "SIGNBOARD / BANNER / BUNTING", "SITE HOARDING", "SP SETIA NEWSLETTER", "STAY NEARBY PROJECT SITE", "TIKTOK", "TV & RADIO", "UJKT (FOR CSRU)", "WALK-IN CUSTOMER", "WEBSITE", "WHATSAPP", "WORD OF MOUTH"];
+/* sample assignment of each lead to a source channel (deterministic, does not change any other figure) */
+var CH_MAP = {
+  'Facebook': [['FACEBOOK', .62], ['INSTAGRAM', .2], ['TIKTOK', .12], ['MESSAGE BIRD', .06]],
+  'Website':  [['WEBSITE', .55], ['PROPERTYGURU', .2], ['IPROPERTY', .15], ['ONLINE NEWSPAPER', .05], ['OTHER (DIGITAL)', .05]],
+  'Microsite': [['INTERNET ADVERTISEMENT', .6], ['WHATSAPP', .25], ['E-TICKETING', .15]],
+  'Walk-in':  [['WALK-IN CUSTOMER', 1]],
+  'Roadshow': [['ROADSHOW', .55], ['EXHIBITION', .15], ['PRODUCT EXHIBITION', .1], ['EVENT', .12], ['FESTIVE PROMOTION', .08]],
+  'Referral': [['PROPERTY AGENT', .3], ['BUYER GET BUYER', .15], ['FROM FRIENDS', .1], ['WORD OF MOUTH', .1], ['REPEAT PURCHASER', .08], ['IMMEDIATE FAMILY', .05], ['SETIA STAFF', .05], ['CALL IN', .05], ['PASS BY', .04], ['SIGNBOARD / BANNER / BUNTING', .04], ['OTHER (NON-DIGITAL)', .04]]
+};
+function hfrac(n){ var x = Math.imul(n ^ 0x9E3779B9, 0x85EBCA6B); x ^= x >>> 13; x = Math.imul(x, 0xC2B2AE35); x ^= x >>> 16; return (x >>> 0) / 4294967296; }
+function chOf(L){ var list = CH_MAP[L.cat] || [['OTHER (DIGITAL)', 1]], x = hfrac(L.id), a = 0; for (var i = 0; i < list.length; i++) { a += list[i][1]; if (x <= a) return list[i][0]; } return list[list.length - 1][0]; }
+LEADS.forEach(function (L) { L.ch = chOf(L); });
+ND2.forEach(function (L) { L.ch = chOf(L); });
+
 /* ---------- state ---------- */
 var S = {
   view: 'all',
-  cmp: 'l30', refStart: '2026-11-08', refEnd: '2026-12-08', bu: '', rep: '',
+  cmp: 'l30', refStart: '2026-11-08', refEnd: '2026-12-08', bu: '', rep: '', src: [],
   applied: null,
   funnelMode: 'chart', rsMode: 'key',
   collapsed: {},
   pickA: '', pickB: '',
   outcome: '', ltype: '', q: '', page: 1, size: 100
 };
-function applyFilters(){ S.applied = { cmp: S.cmp, refStart: S.refStart, refEnd: S.refEnd, bu: S.bu, rep: S.rep }; S.page = 1; }
+function srcLabel(){ return !S.src.length ? 'All opportunity sources' : S.src.length === 1 ? S.src[0] : S.src.length + ' sources selected'; }
+function applyFilters(){ S.applied = { cmp: S.cmp, refStart: S.refStart, refEnd: S.refEnd, bu: S.bu, rep: S.rep, src: S.src.slice() }; S.page = 1; }
 applyFilters();
 function win(){
   var A = S.applied;
@@ -510,6 +542,7 @@ function scoped(view){
     if (L.entry < w[0] || L.entry > w[1]) return false;
     if (A.bu && L.bu.name !== A.bu) return false;
     if (A.rep && L.rep !== A.rep) return false;
+    if (A.src.length && A.src.indexOf(L.ch) < 0) return false;
     return view === 'all' || L.type === view || (view === 'dig' && L.type !== 'nd') || (view === 'nd2' && L.type === 'nd');
   });
 }
@@ -807,7 +840,7 @@ function leadTable(){
   var frac = [.16, .20, .15, .21, .12, .16].slice(0, all ? 6 : 5), fs = frac.reduce(function (a, b) { return a + b; }, 0);
   var pinW = frac.map(function (f) { return Math.round(f / fs * pinTot); });
   var left = [], acc = 0; pinW.forEach(function (w) { left.push(acc); acc += w; });
-  var pinH = ['LEAD', 'SALES REP · BU', 'Source Category', 'DEAL SOURCE', 'Outcome']; if (all) pinH.push('Lead type ' + newTag());
+  var pinH = ['LEAD', 'SALES REP · BU', 'Opportunity source', 'DEAL SOURCE', 'Outcome']; if (all) pinH.push('Lead type ' + newTag());
   var pin = function (i, tag, inner, extra) { return '<' + tag + ' class="pin" style="left:' + left[i] + 'px;min-width:' + pinW[i] + 'px;max-width:' + pinW[i] + 'px;white-space:normal' + (extra || '') + '"' + (tag === 'th' ? ' rowspan="2"' : '') + '>' + inner + '</' + tag + '>'; };
   var cols = S.view === 'manual' || isMix(S.view) ? [0,1,2,3,4,5,6,7,8,9,10,11] : stagesFor(S.view);
   var before = cols.filter(function (s) { return s < NEW; }), after = cols.filter(function (s) { return s >= NEW; });
@@ -822,7 +855,7 @@ function leadTable(){
     h += '<tr>' + pin(0, 'td', '<b style="font-weight:400">' + esc(L.name) + '</b><br><small>' + L.phone + '</small>');
     h += pin(1, 'td', '<div class="rep"><span class="a">' + esc(ini) + '</span><span><b>' + esc(L.rep) + '</b><small>' + esc(L.bu.name) + '</small></span></div>');
     var nw = ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
-    h += pin(2, 'td', esc(L.cat), nw) + pin(3, 'td', esc(L.src)) + pin(4, 'td', L.outcome, nw + (all ? '' : ';border-right:1px solid #EEE'));
+    h += pin(2, 'td', esc(L.ch), nw) + pin(3, 'td', esc(L.src)) + pin(4, 'td', L.outcome, nw + (all ? '' : ';border-right:1px solid #EEE'));
     if (all) h += pin(5, 'td', '<span class="typetag"><i style="background:' + TYPES[L.type].c + '"></i>' + TYPES[L.type].n + '</span>', ';border-right:1px solid #EEE');
     var prev = null;
     before.concat(after).forEach(function (s) {
@@ -878,6 +911,7 @@ function render(){
     '<li><b>Non-digital:</b> Sales-Q only (New to SPA Signed), 8×8 Conversion table, no Origa chart.</li>' +
     '<li><b>Non-digital leads</b> are identified by their deal source (marked “[Non-Digital]” in the deal source name; list to be provided by SP Setia).</li>' +
     '<li><b>Lead-level journey:</b> “Lead type” column and filter in All leads; non-digital leads show “N/A” for Pre-Q stages instead of “Pending”. Negotiation column added (missing in live).</li>' +
+    '<li><b>New “Opportunity source” filter</b> (next to Sales rep): pick one or more of Outperform\'s 46 active opportunity source channels; applies to every section on Apply. Sample leads are spread across the channels for this mockup.</li>' +
     '<li><b>Export raw data</b> and <b>Download</b> follow the selected view and filters. Download now builds the biweekly report: All lead types first, then an appendix per lead type.</li>' +
     '<li>All numbers are sample data. Comparison Type, Business Unit, Sales Rep, Stage cards / Funnel Chart, the stage pickers, outcome filter, search and pagination all work as in live.</li></ol></details>';
   /* top row: lead type + buttons */
@@ -890,6 +924,9 @@ function render(){
   if (S.cmp === 'custom') h += '<div class="fl"><span class="l">Referenced start date</span><input type="date" data-f="refStart" value="' + S.refStart + '" min="2025-12-01" max="2026-12-08"></div><div class="fl"><span class="l">Referenced end date</span><input type="date" data-f="refEnd" value="' + S.refEnd + '" min="2025-12-01" max="2026-12-08"></div>';
   h += '<div class="fl"><span class="l nc">Business Unit ' + info('Description', 'Please select a Business Unit first before selecting any other filters.') + '</span><select data-f="bu"><option value="">All business units</option>' + BUS.map(function (b) { return '<option' + (b.name === S.bu ? ' selected' : '') + '>' + esc(b.name) + '</option>'; }).join('') + '</select></div>';
   h += '<div class="fl"><span class="l">Sales rep</span><select data-f="rep"' + (bu ? '' : ' disabled') + '><option value="">All sales reps</option>' + (bu ? bu.reps.concat([bu.ai]).map(function (r) { return '<option' + (r === S.rep ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('') : '') + '</select></div>';
+  h += '<div class="fl"><span class="l">Opportunity source ' + newTag() + '</span><div class="ms" id="ms"><button class="ms-b" id="ms-b" type="button"><span id="ms-lab">' + srcLabel() + '</span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>' +
+    '<div class="ms-p" id="ms-p"><input type="text" class="ms-q" id="ms-q" placeholder="Search source"><div class="ms-l" id="ms-l">' + SRC_CHANNELS.map(function (c) { return '<label data-c="' + esc(c) + '"><input type="checkbox" value="' + esc(c) + '"' + (S.src.indexOf(c) >= 0 ? ' checked' : '') + '>' + esc(c) + '</label>'; }).join('') + '</div>' +
+    '<div class="ms-f"><button type="button" id="ms-clear">Clear</button><button type="button" id="ms-all">Select all</button></div></div></div></div>';
   h += '<div class="grow"></div><button class="btn" id="apply">Apply</button><button class="iconbtn" id="reset" title="Reset"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 7a4.5 4.5 0 1 0 1.3-3.2M2.5 1.5v2.8h2.8"/></svg></button></div>';
   /* sales funnel */
   var chip = '<span class="chip">' + periodLabel() + '</span>';
@@ -927,14 +964,18 @@ function render(){
 
 /* ---------- events ---------- */
 document.addEventListener('click', function (e) {
+  var ms = document.getElementById('ms');
+  if (ms && !ms.contains(e.target)) ms.classList.remove('on');
   var b = e.target.closest('button, summary'); if (!b) return;
+  if (b.id === 'ms-b') { ms.classList.toggle('on'); if (ms.classList.contains('on')) document.getElementById('ms-q').focus(); return; }
+  if (b.id === 'ms-clear' || b.id === 'ms-all') { S.src = b.id === 'ms-all' ? SRC_CHANNELS.slice() : []; document.querySelectorAll('#ms-l input').forEach(function (c) { c.checked = b.id === 'ms-all'; }); document.getElementById('ms-lab').textContent = srcLabel(); return; }
   if (b.tagName === 'SUMMARY') { S.notesOpen = !document.getElementById('notes').open; return; }
   if (b.dataset.view) { S.view = b.dataset.view; S.page = 1; S.pickA = ''; S.pickB = ''; if (!isMix(S.view)) S.ltype = ''; render(); }
   else if (b.dataset.fm) { S.funnelMode = b.dataset.fm; render(); }
   else if (b.dataset.col) { S.collapsed[b.dataset.col] = !S.collapsed[b.dataset.col]; render(); }
   else if (b.dataset.pg) { var n = Math.max(1, Math.ceil(ljRows().length / S.size)); S.page = { first: 1, prev: S.page - 1, next: S.page + 1, last: n }[b.dataset.pg]; render(); }
   else if (b.id === 'apply') { applyFilters(); render(); }
-  else if (b.id === 'reset') { S.cmp = 'l30'; S.bu = ''; S.rep = ''; S.refStart = '2026-11-08'; S.refEnd = '2026-12-08'; applyFilters(); render(); }
+  else if (b.id === 'reset') { S.cmp = 'l30'; S.bu = ''; S.rep = ''; S.src = []; S.refStart = '2026-11-08'; S.refEnd = '2026-12-08'; applyFilters(); render(); }
   else if (b.id === 'qbtn') { S.page = 1; render(); }
   else if (b.id === 'exp') exportCSV();
   else if (b.id === 'dl') openReport();
@@ -943,6 +984,7 @@ document.addEventListener('click', function (e) {
 });
 document.addEventListener('change', function (e) {
   var t = e.target;
+  if (t.closest && t.closest('#ms-l')) { S.src = SRC_CHANNELS.filter(function (c) { var i = document.querySelector('#ms-l input[value="' + c.replace(/"/g, '\\"') + '"]'); return i && i.checked; }); document.getElementById('ms-lab').textContent = srcLabel(); return; }
   if (t.dataset.f) { S[t.dataset.f] = t.value; if (t.dataset.f === 'bu') S.rep = ''; render(); }
   else if (t.dataset.sub) { S.view = t.value; S.page = 1; S.pickA = ''; S.pickB = ''; if (!isMix(S.view)) S.ltype = ''; render(); }
   else if (t.dataset.pk) { S['pick' + t.dataset.pk] = t.value; render(); }
@@ -952,7 +994,8 @@ document.addEventListener('change', function (e) {
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Enter' && e.target.dataset && e.target.dataset.lf === 'q') { S.q = e.target.value.trim(); S.page = 1; render(); var i = document.querySelector('[data-lf=q]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
 });
-document.addEventListener('input', function (e) { if (e.target.dataset && e.target.dataset.lf === 'q') S.q = e.target.value.trim(); });
+document.addEventListener('input', function (e) {
+  if (e.target.id === 'ms-q') { var q = e.target.value.trim().toUpperCase(); document.querySelectorAll('#ms-l label').forEach(function (l) { l.style.display = l.dataset.c.indexOf(q) >= 0 ? '' : 'none'; }); return; } if (e.target.dataset && e.target.dataset.lf === 'q') S.q = e.target.value.trim(); });
 /* tooltips */
 var tip = document.getElementById('tip');
 document.addEventListener('mouseover', function (e) {
@@ -965,12 +1008,12 @@ document.addEventListener('mouseover', function (e) {
 /* ---------- export raw data (CSV of the Lead-level journey for this view) ---------- */
 function exportCSV(){
   var rows = ljRows(), from = firstStage(S.view);
-  var head = ['Lead', 'Phone', 'Sales rep', 'Business unit', 'Source category', 'Deal source', 'Outcome', 'Lead type'];
+  var head = ['Lead', 'Phone', 'Sales rep', 'Business unit', 'Opportunity source', 'Deal source', 'Outcome', 'Lead type'];
   var cl = stagesFor(isMix(S.view) ? 'all' : S.view); cl.forEach(function (s) { head.push(STAGES[s].n); });
   head.push('SPA price (RM)', 'Current stage');
   var lines = [head];
   rows.forEach(function (L) {
-    var r = [L.name, L.phone, L.rep, L.bu.name, L.cat, L.src, L.outcome, TYPES[L.type].n];
+    var r = [L.name, L.phone, L.rep, L.bu.name, L.ch, L.src, L.outcome, TYPES[L.type].n];
     cl.forEach(function (s) { r.push(L.ts[s] == null ? (!pathHas(L, s) ? 'N/A' : '') : ymdT(L.ts[s]).join(' ')); });
     r.push(L.price || 0, STAGES[L.cur].k); lines.push(r);
   });
