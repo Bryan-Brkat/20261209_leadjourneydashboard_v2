@@ -763,6 +763,18 @@ function reached(leads){
   return r;
 }
 function hit(L, s){ return L.ts[s] != null || (s < L.furthest && pathHas(L, s)); }
+
+/* how the lead counts of the views add up (a transferred lead is counted in Digital (Origa-qualified) up to AI Contacted, and again in Digital (manually qualified) from AI Transfer to Sales Staff) */
+function reconNote(view){
+  if (view === 'nd') return '';
+  var op = scoped('origa'), q = op.filter(function (L) { return !L.ghost; }).length, tr = op.length - q, nd = scoped('nd').length;
+  var f = function (n) { return '<b>' + fmt(n) + '</b>'; }, t;
+  if (view === 'all') t = f(op.length + nd) + ' total leads = ' + f(op.length) + ' digital leads (' + f(q) + ' qualified by Origa + ' + f(tr) + ' transferred to sales staff after 2 days) + ' + f(nd) + ' non-digital leads. Each lead is counted once here.';
+  else if (view === 'dig') t = f(op.length) + ' digital leads = ' + f(q) + ' qualified by Origa + ' + f(tr) + ' transferred to sales staff after 2 days. Each lead is counted once here.';
+  else if (view === 'origa') t = f(op.length) + ' digital leads Origa attempted = ' + f(q) + ' qualified by Origa + ' + f(tr) + ' transferred to sales staff after 2 days. The transferred leads stop at their AI stage here (shown as Lost because they left Origa’s pipeline) and are counted again in Digital (manually qualified), so do not add the two views together.';
+  else t = f(tr) + ' leads transferred to sales staff. They are part of the ' + f(op.length) + ' digital leads in Digital (Origa-qualified), so do not add the two views together.';
+  return '<div class="note">' + t + '</div>';
+}
 function convTable(leads, view){
   var R = reached(leads), idx = stagesFor(view);
   if (view === 'manual') { idx = [0].concat(idx); R[0] = scoped('origa').length; }   // Lead In = every digital lead, same count as Digital (Origa-qualified)
@@ -943,6 +955,7 @@ function render(){
   var fBody = '';
   if (view === 'nd2') fBody += '<div class="note"><b>Non-digital v2:</b> walk-in leads (sales gallery walk-in deal source) start at <b>Sales Gallery Visit</b>. Manual entry, roadshow and referral leads start at New. The conversion table counts each lead only from the stage it entered, so walk-ins do not inflate the New → Sales Gallery Visit rate.</div>';
   if (view === 'nd') fBody += '<div class="note"><b>Walk-in leads:</b> leads from the walk-in deal source (Microsoft Form at the sales gallery) start at <b>Sales Gallery Visit</b>. They pass New, First Viewed, Pending Response and Contacted at the same time the form is submitted. Manual entry, roadshow and referral leads start at New.</div>';
+  fBody += reconNote(view);
   if (view === 'manual') fBody += '<div class="note">These leads were with Origa AI first. Their Lead In / AI Attempt Contact / AI Contacted history stays visible in the Lead-level journey, but the funnel starts at <b>AI Transfer to Sales Staff</b> so they are not double-counted with Digital (Origa-qualified). The conversion table adds a <b>Lead In</b> column: its count is every digital lead, the same as Lead In in Digital (Origa-qualified), so Lead In to New there plus Lead In to AI Transfer to Sales Staff here add up to 100%.</div>';
   fBody += S.funnelMode === 'cards' ? stageCards(leads, view) : funnelChart(leads, view);
   /* Stage X to Stage Y Rate: nested in the funnel card, Funnel Chart view only (as in live) */
